@@ -1,0 +1,61 @@
+{% extends "base_immersive.html" %}
+{% block title %}我的画像{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero" id="hero">
+    <div class="hero-prism"></div>
+    <h1 class="hero-title">行为侧写报告</h1>
+    <p class="hero-sub" id="hero-name"></p>
+    <p class="hero-meta" id="hero-meta"></p>
+    <div class="scroll-hint">
+        <span>向下探索</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 5v14M19 12l-7 7-7-7"/>
+        </svg>
+    </div>
+</section>
+
+<!-- Overview: 12-axis radar -->
+<section class="section" id="section-overview">
+    <div class="section-inner">
+        <h2 class="section-title fade-in">12 轴总览</h2>
+        <div class="axis-grid" id="axis-grid"></div>
+    </div>
+</section>
+
+<!-- Dynamic sections from report -->
+<div id="report-sections"></div>
+
+<!-- History -->
+<section class="section section-history" id="section-history">
+    <div class="section-inner">
+        <h2 class="section-title fade-in">画像历史</h2>
+        <div class="history-grid fade-in" id="profile-history"></div>
+    </div>
+</section>
+
+<!-- Actions -->
+<section class="section section-actions" id="section-actions">
+    <div class="section-inner">
+        <h2 class="section-title fade-in">操作</h2>
+        <div class="action-row fade-in">
+            <button class="btn-immersive" id="btn-reanalyze" onclick="ProfileView.reanalyze()">重新分析</button>
+            <button class="btn-immersive btn-outline" onclick="ProfileView.exportMarkdown()">导出 Markdown</button>
+        </div>
+        <p class="action-hint fade-in" id="no-profile-hint" style="display:none">
+            还没有画像数据。点击上方按钮，从本机 AI 工具交互记录生成你的 12 轴行为画像。
+        </p>
+    </div>
+</section>
+
+<footer class="immersive-footer">
+    <p>Prismura Behavioral Profiler &middot; 零问卷 / 零访谈 / 纯行为推理</p>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => ProfileView.init());
+</script>
+{% endblock %}

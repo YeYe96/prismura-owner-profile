@@ -38,6 +38,16 @@ python -m prismura analyze --output self.md
 
 If you omit `--output`, Prismura prints the profile and also stores it in `~/.prismura/profiles/self.md`.
 
+## View the Profile
+
+Start the local profile UI:
+
+```bash
+python -m prismura serve
+```
+
+Then open `http://127.0.0.1:8765/profiles`.
+
 ## Privacy Boundary
 
 - Reads only local AI tool history for selected sources.

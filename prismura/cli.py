@@ -55,6 +55,22 @@ def _build_parser() -> argparse.ArgumentParser:
         help="List locally discovered LLM providers without printing secrets.",
     )
 
+    serve_p = sub.add_parser(
+        "serve",
+        help="Start the local owner profile web UI.",
+    )
+    serve_p.add_argument(
+        "--host",
+        default="127.0.0.1",
+        help="Host to bind. Default: 127.0.0.1.",
+    )
+    serve_p.add_argument(
+        "--port",
+        type=int,
+        default=8765,
+        help="Port to bind. Default: 8765.",
+    )
+
     return parser
 
 
@@ -75,6 +91,14 @@ def main() -> int:
                 f"{provider['id']}{marker} | {provider['name']} | "
                 f"{provider['api_type']} | {provider['model_id']}"
             )
+        return 0
+
+    if args.command == "serve":
+        from prismura.web.app import create_app
+
+        app = create_app()
+        print(f"\n  Prismura owner profile UI -> http://{args.host}:{args.port}\n", file=sys.stderr)
+        app.run(host=args.host, port=args.port)
         return 0
 
     if args.command == "analyze":

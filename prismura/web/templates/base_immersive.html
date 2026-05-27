@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prismura — {% block title %}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/immersive.css') }}?v={{ range(100000) | random }}">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <nav class="top-nav">
+        <a href="/profiles" class="nav-brand">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <polygon points="12,2 22,20 2,20" stroke="url(#pg)" stroke-width="1.5" fill="none"/>
+                <defs><linearGradient id="pg" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FF6B6B"/><stop offset="50%" stop-color="#6BD4FF"/>
+                    <stop offset="100%" stop-color="#A76BFF"/>
+                </linearGradient></defs>
+            </svg>
+            <span>PRISMURA</span>
+        </a>
+        <div class="nav-links">
+            <a href="/profiles" class="{% if request.path == '/profiles' %}active{% endif %}">我的画像</a>
+        </div>
+    </nav>
+
+    {% block content %}{% endblock %}
+
+    <script src="{{ url_for('static', filename='js/immersive.js') }}?v={{ range(100000) | random }}"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        if (typeof ParticleNet !== 'undefined') ParticleNet.init();
+    });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
