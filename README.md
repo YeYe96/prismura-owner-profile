@@ -58,3 +58,7 @@ This public runtime contains:
 It does not contain private hosted-service code, private internal specs, or commercial operating material.
 
 See `docs/public-boundary.md`.
+
+## License
+
+Apache License 2.0. See `LICENSE`.
