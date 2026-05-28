@@ -1,0 +1,505 @@
+{% extends "base_immersive.html" %}
+{% block title %}匹配{% endblock %}
+
+{% block head %}
+<style>
+.scene-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 48px;
+}
+.scene-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: center;
+}
+.scene-card:hover { border-color: rgba(107,212,255,0.15); transform: translateY(-2px); }
+.scene-card.active { border-color: var(--accent); background: rgba(107,212,255,0.05); }
+.scene-card-icon { font-size: 28px; margin-bottom: 12px; }
+.scene-card-name { font-size: 14px; color: var(--text); font-weight: 400; letter-spacing: 0.5px; margin-bottom: 6px; }
+.scene-card-desc { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+
+.match-modes {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 64px;
+    justify-content: center;
+}
+.mode-tab {
+    padding: 12px 32px;
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: transparent;
+    font-family: var(--font);
+}
+.mode-tab:hover { color: var(--text-secondary); border-color: rgba(255,255,255,0.12); }
+.mode-tab.active { color: var(--text); border-color: var(--accent); background: rgba(107,212,255,0.05); }
+.match-panel { display: none; }
+.match-panel.active { display: block; }
+
+.upload-area {
+    border: 1px dashed rgba(255,255,255,0.1);
+    border-radius: var(--radius);
+    padding: 48px 40px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.3s, background 0.3s;
+    margin-bottom: 24px;
+}
+.upload-area:hover { border-color: var(--accent); background: rgba(107,212,255,0.02); }
+.upload-area-icon { font-size: 28px; color: var(--text-muted); margin-bottom: 10px; }
+.upload-area-text { color: var(--text-secondary); font-size: 14px; }
+.upload-area-hint { color: var(--text-muted); font-size: 12px; margin-top: 8px; }
+
+.file-preview { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+.file-tag {
+    padding: 6px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    display: flex; align-items: center; gap: 8px;
+}
+.file-tag .remove { cursor: pointer; color: var(--text-muted); }
+.file-tag .remove:hover { color: var(--accent-3); }
+
+.desc-input, .url-input {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: var(--font);
+    line-height: 1.7;
+    transition: border-color 0.3s;
+    margin-bottom: 24px;
+}
+.desc-input { resize: vertical; min-height: 100px; }
+.desc-input:focus, .url-input:focus { outline: none; border-color: var(--accent); }
+.desc-input::placeholder, .url-input::placeholder { color: var(--text-muted); }
+
+.or-divider {
+    text-align: center;
+    margin: 24px 0;
+    color: var(--text-muted);
+    font-size: 12px;
+    letter-spacing: 2px;
+    position: relative;
+}
+.or-divider::before, .or-divider::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: calc(50% - 24px);
+    height: 1px;
+    background: var(--border);
+}
+.or-divider::before { left: 0; }
+.or-divider::after { right: 0; }
+
+.result-container {
+    margin-top: 48px;
+    padding: 40px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    backdrop-filter: blur(8px);
+}
+.result-container h3 { color: var(--accent); font-weight: 400; letter-spacing: 1px; margin-bottom: 24px; }
+.result-body { color: var(--text-secondary); font-size: 14.5px; line-height: 1.9; }
+.result-body strong { color: var(--text); }
+.result-body h1, .result-body h2, .result-body h3, .result-body h4 { color: var(--text); font-weight: 400; margin: 24px 0 12px; }
+.result-body h3 { color: var(--accent); font-weight: 500; }
+.result-body table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13.5px; }
+.result-body th { text-align: left; padding: 10px 14px; background: rgba(255,255,255,0.03); color: var(--text); border-bottom: 1px solid var(--border); }
+.result-body td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text-secondary); }
+.result-body blockquote { border-left: 2px solid var(--accent-2); padding: 12px 20px; margin: 16px 0; background: rgba(167,107,255,0.03); border-radius: 0 12px 12px 0; }
+.result-body ul, .result-body ol { padding-left: 20px; margin-bottom: 16px; }
+.result-body li { margin-bottom: 8px; line-height: 1.8; }
+.result-body code { background: rgba(107,212,255,0.08); padding: 2px 7px; border-radius: 4px; font-size: 13px; color: var(--accent); }
+.result-body em { color: var(--accent-2); }
+
+.verdict-card {
+    margin-top: 48px;
+    padding: 32px 40px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    backdrop-filter: blur(8px);
+    margin-bottom: 24px;
+}
+.verdict-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+.verdict-emoji { font-size: 36px; }
+.verdict-main { flex: 1; }
+.verdict-action { font-size: 18px; font-weight: 500; color: var(--text); letter-spacing: 0.5px; }
+.verdict-reason { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+.verdict-score {
+    font-size: 36px;
+    font-weight: 300;
+    color: var(--accent);
+    letter-spacing: -1px;
+}
+.verdict-score span { font-size: 16px; color: var(--text-muted); }
+.verdict-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.verdict-tag {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 50px;
+    background: rgba(107,212,255,0.06);
+    color: var(--accent);
+    border: 1px solid rgba(107,212,255,0.1);
+}
+.verdict-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+}
+.verdict-item { padding: 16px; background: rgba(255,255,255,0.02); border-radius: 10px; }
+.verdict-item-label { font-size: 11px; color: var(--text-muted); letter-spacing: 1px; margin-bottom: 6px; }
+.verdict-item-value { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+.verdict-scores {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+.verdict-score-pill {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.03);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+}
+.verdict-score-pill strong { color: var(--text); margin-left: 4px; }
+
+.loader-spin {
+    width: 32px; height: 32px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.form-label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    letter-spacing: 0.3px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 140px; min-height: 100vh">
+    <div class="section-inner">
+        <h2 class="section-title fade-in">匹配</h2>
+
+        <!-- Quick Match -->
+        <div class="match-panel active fade-in" id="panel-quick">
+            <!-- Scene Selection -->
+            <p class="form-label" style="text-align:center; margin-bottom: 16px;">选择场景</p>
+            <div class="scene-grid" id="scene-grid"></div>
+
+            <!-- Common: upload + desc -->
+            <div id="common-upload-section">
+                <div class="upload-area" id="quick-upload" onclick="document.getElementById('quick-file').click()">
+                    <div class="upload-area-icon">+</div>
+                    <div class="upload-area-text">拖拽或点击上传截图 / 文件</div>
+                    <div class="upload-area-hint">支持图片、PDF、Office、文本文件，可多选</div>
+                </div>
+                <input type="file" id="quick-file" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.docx,.pptx,.xlsx,.txt,.md,.csv,.json,.html" style="display:none">
+                <div class="file-preview" id="quick-files"></div>
+            </div>
+
+            <div style="margin-bottom: 24px">
+                <label class="form-label">使用哪份画像</label>
+                <select class="desc-input" id="quick-profile" style="min-height: auto; padding: 12px 20px; resize: none;">
+                    <option value="">默认（self）</option>
+                </select>
+            </div>
+
+            <input type="text" class="desc-input" id="quick-target-name" style="min-height: auto; padding: 12px 20px; resize: none;" placeholder="对方称呼（可选）：方便你之后找到这份报告">
+
+            <textarea class="desc-input" id="quick-desc" placeholder="补充描述（可选）：对方的基本情况、你想了解的维度..."></textarea>
+
+            <div style="text-align: center">
+                <button class="btn-immersive" id="quick-btn" onclick="MatchView.runQuick()">开始分析</button>
+            </div>
+
+            <div id="quick-result"></div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const MatchView = {
+    files: [],
+    scenes: [],
+    selectedScene: '',
+
+    _esc(s) {
+        const d = document.createElement('div');
+        d.textContent = s || '';
+        return d.innerHTML;
+    },
+
+    switchMode(mode) {
+        document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.match-panel').forEach(p => p.classList.remove('active'));
+        event.target.classList.add('active');
+        document.getElementById(`panel-${mode}`).classList.add('active');
+    },
+
+    async init() {
+        // Load scenes
+        try {
+            const raw = await fetch('/api/scenes').then(r => r.json());
+            const order = ['dating', 'collab', 'custom'];
+            this.scenes = raw.sort((a, b) => (order.indexOf(a.id) === -1 ? 99 : order.indexOf(a.id)) - (order.indexOf(b.id) === -1 ? 99 : order.indexOf(b.id)));
+        } catch (_) { this.scenes = []; }
+
+        const icons = { '婚恋评估': '♡', '合作探索': '⚡', '自定义': '✦' };
+        const descs = {
+            '婚恋评估': '评估对方是否值得认识，生成接近策略',
+            '合作探索': '评估合作价值，判断切入方式',
+            '自定义': '自定义分析目标',
+        };
+        const grid = document.getElementById('scene-grid');
+        grid.innerHTML = this.scenes.map(s => `
+            <div class="scene-card" data-scene="${s.id}" onclick="MatchView.selectScene('${s.id}')">
+                <div class="scene-card-icon">${icons[s.name] || '◆'}</div>
+                <div class="scene-card-name">${s.name}</div>
+                <div class="scene-card-desc">${descs[s.name] || s.goal || ''}</div>
+            </div>
+        `).join('');
+
+        // Default to first scene
+        if (this.scenes.length) this.selectScene(this.scenes[0].id);
+
+        // Load profiles into selector
+        try {
+            const profiles = await fetch('/api/profiles').then(r => r.json());
+            const sel = document.getElementById('quick-profile');
+            const all = [...(profiles.personal || []), ...(profiles.brand || [])];
+            sel.innerHTML = '<option value="">默认（self）</option>' + all.map(p => {
+                const label = p.type === 'brand' ? '品牌' : '个人';
+                const selected = p.filename === 'self.md' ? ' selected' : '';
+                return `<option value="${p.filename}"${selected}>${p.name} (${label})</option>`;
+            }).join('');
+        } catch (_) {}
+
+        // File inputs
+        this._bindUpload('quick-file', 'quick-upload', 'quick-files', 'files');
+    },
+
+    _bindUpload(inputId, zoneId, previewId, filesProp) {
+        const input = document.getElementById(inputId);
+        const zone = document.getElementById(zoneId);
+        if (!input || !zone) return;
+
+        input.addEventListener('change', (e) => {
+            for (const f of e.target.files) this[filesProp].push(f);
+            this._renderFileList(previewId, filesProp);
+        });
+        zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.style.borderColor = 'var(--accent)'; });
+        zone.addEventListener('dragleave', () => { zone.style.borderColor = ''; });
+        zone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            zone.style.borderColor = '';
+            for (const f of e.dataTransfer.files) this[filesProp].push(f);
+            this._renderFileList(previewId, filesProp);
+        });
+    },
+
+    _renderFileList(previewId, filesProp) {
+        const container = document.getElementById(previewId);
+        container.innerHTML = this[filesProp].map((f, i) => `
+            <div class="file-tag">
+                ${f.name}
+                <span class="remove" onclick="MatchView._removeFile('${filesProp}', '${previewId}', ${i})">x</span>
+            </div>
+        `).join('');
+    },
+
+    _removeFile(filesProp, previewId, i) {
+        this[filesProp].splice(i, 1);
+        this._renderFileList(previewId, filesProp);
+    },
+
+    selectScene(sceneId) {
+        this.selectedScene = sceneId;
+        document.querySelectorAll('.scene-card').forEach(c => {
+            c.classList.toggle('active', c.dataset.scene === sceneId);
+        });
+    },
+
+    async runQuick() {
+        const scene = this.scenes.find(s => s.id === this.selectedScene);
+        if (!scene) return alert('请选择一个场景');
+
+        const desc = document.getElementById('quick-desc').value.trim();
+        const activeFiles = this.files;
+
+        if (!activeFiles.length && !desc) {
+            return alert('请上传截图或填写描述');
+        }
+
+        const btn = document.getElementById('quick-btn');
+        const resultDiv = document.getElementById('quick-result');
+        btn.disabled = true;
+        btn.textContent = '分析中...';
+        resultDiv.innerHTML = '<div style="text-align:center; padding: 40px"><div class="loader-spin"></div><p style="color:var(--text-muted); font-size:13px">正在生成分析...</p></div>';
+
+        try {
+            let targetPath = '';
+            if (activeFiles.length) {
+                const formData = new FormData();
+                for (const f of activeFiles) formData.append('files', f);
+                const uploadRes = await fetch('/api/upload/target', { method: 'POST', body: formData }).then(r => r.json());
+                if (!uploadRes.ok) throw new Error(uploadRes.error);
+                targetPath = uploadRes.folder;
+            }
+
+            const profileA = document.getElementById('quick-profile').value || '';
+            const targetName = document.getElementById('quick-target-name').value.trim();
+            const payload = {
+                scene: this.selectedScene,
+                target: targetPath || '__text__',
+                goal: desc || undefined,
+                profile_a: profileA || undefined,
+                target_name: targetName || undefined,
+            };
+            const runRes = await fetch('/api/analysis/run', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            }).then(r => r.json());
+            if (!runRes.ok) throw new Error(runRes.error);
+            this._pollResult(runRes.task_id, btn, resultDiv);
+        } catch (e) {
+            btn.disabled = false;
+            btn.textContent = '开始分析';
+            resultDiv.innerHTML = `<div class="result-container"><h3>出错了</h3><p style="color:var(--accent-3)">${MatchView._esc(e.message)}</p></div>`;
+        }
+    },
+
+    _pollResult(taskId, btn, resultDiv) {
+        const poll = setInterval(async () => {
+            try {
+                const status = await fetch(`/api/analysis/status/${taskId}`).then(r => r.json());
+                if (status.phase) {
+                    const p = resultDiv.querySelector('p');
+                    if (p) p.textContent = status.phase;
+                }
+                if (status.status === 'completed') {
+                    clearInterval(poll);
+                    btn.disabled = false;
+                    btn.textContent = '开始分析';
+                    this._renderResult(resultDiv, status.result || '');
+                } else if (status.status === 'error') {
+                    clearInterval(poll);
+                    btn.disabled = false;
+                    btn.textContent = '开始分析';
+                    resultDiv.innerHTML = `<div class="result-container"><h3>分析失败</h3><p style="color:var(--accent-3)">${MatchView._esc(status.error)}</p></div>`;
+                }
+            } catch (_) {}
+        }, 3000);
+    },
+
+    _renderResult(container, markdown) {
+        // Extract PRISMURA_METRICS from HTML comment
+        let metrics = null;
+        const metricsMatch = markdown.match(/<!--\s*PRISMURA_METRICS\s*\n([\s\S]*?)\n\s*-->/);
+        if (metricsMatch) {
+            try { metrics = JSON.parse(metricsMatch[1]); } catch (_) {}
+        }
+
+        // Clean markdown (remove metrics comment)
+        const cleanMd = markdown.replace(/<!--\s*PRISMURA_METRICS[\s\S]*?-->/, '').trim();
+        const html = typeof marked !== 'undefined' ? marked.parse(cleanMd) : cleanMd;
+
+        let output = '';
+
+        // Verdict card
+        if (metrics) {
+            const esc = this._esc.bind(this);
+            const verdictEmoji = { '建议接触': '🟢', '可以试探': '🟡', '谨慎观望': '🟠', '不建议': '🔴' };
+            const emoji = verdictEmoji[metrics.verdict] || '⚪';
+            const score = parseInt(metrics.match_score, 10) || 0;
+            const tags = (metrics.tags || []).slice(0, 5);
+            const highlights = esc((metrics.highlights || []).join('；'));
+            const concerns = esc((metrics.concerns || []).join('；'));
+            const scores = metrics.scores || {};
+
+            output += `
+                <div class="verdict-card">
+                    <div class="verdict-header">
+                        <div class="verdict-emoji">${emoji}</div>
+                        <div class="verdict-main">
+                            <div class="verdict-action">${esc(metrics.verdict)}</div>
+                            <div class="verdict-reason">${esc(metrics.verdict_reason)}</div>
+                        </div>
+                        <div class="verdict-score">${score}<span>/10</span></div>
+                    </div>
+                    ${tags.length ? `<div class="verdict-tags">${tags.map(t => `<span class="verdict-tag">${esc(t)}</span>`).join('')}</div>` : ''}
+                    <div class="verdict-row">
+                        <div class="verdict-item">
+                            <div class="verdict-item-label">最大亮点</div>
+                            <div class="verdict-item-value">${highlights || '—'}</div>
+                        </div>
+                        <div class="verdict-item">
+                            <div class="verdict-item-label">最大疑虑</div>
+                            <div class="verdict-item-value">${concerns || '—'}</div>
+                        </div>
+                    </div>
+                    ${Object.keys(scores).length ? `
+                        <div class="verdict-scores">
+                            ${Object.entries(scores).map(([k, v]) => `<span class="verdict-score-pill">${esc(k)}<strong>${parseInt(v, 10) || 0}/10</strong></span>`).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // Full report
+        output += `<div class="result-container"><h3>详细分析</h3><div class="result-body">${html}</div></div>`;
+        container.innerHTML = output;
+    },
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    MatchView.init();
+    const obs = new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+});
+</script>
+{% endblock %}

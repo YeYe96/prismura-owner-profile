@@ -1,6 +1,6 @@
 # Public Boundary
 
-This repository exports Prismura's public local owner-profile layer only.
+This repository exports Prismura's public local owner-profile and quick-match layer.
 
 ## Public
 
@@ -8,6 +8,8 @@ This repository exports Prismura's public local owner-profile layer only.
 - Existing agentic owner-profile generation
 - Local profile storage under `~/.prismura/profiles/`
 - Local LLM provider discovery
+- Local quick matching from user-uploaded target material
+- Local report storage under `~/.prismura/reports/`
 - Documentation for what is read and what leaves the machine
 
 ## Private
@@ -17,7 +19,7 @@ This repository exports Prismura's public local owner-profile layer only.
 - Commercial operating material
 - Non-public decision memos
 - Non-public prompts
-- Cloud matching, routing, ranking, and network features
+- Cloud matching, routing, ranking, chat, notification, and network features
 
 ## Rule
 

@@ -46,7 +46,11 @@ Start the local profile UI:
 python -m prismura serve
 ```
 
-Then open `http://127.0.0.1:8765/profiles`.
+Then open:
+
+- `http://127.0.0.1:8765/profiles` for the owner profile
+- `http://127.0.0.1:8765/match` for local quick matching
+- `http://127.0.0.1:8765/reports` for saved quick-match reports
 
 ## Privacy Boundary
 
@@ -55,6 +59,7 @@ Then open `http://127.0.0.1:8765/profiles`.
 - Sends selected local evidence to the LLM provider you configure.
 - Generates local files under `~/.prismura/`.
 - Does not include hosted network services or automatic social matching.
+- Quick matching runs locally and saves reports under `~/.prismura/reports/`.
 
 ## Public/Open-Core Boundary
 
@@ -64,6 +69,8 @@ This public runtime contains:
 - agentic local behavioral profiling
 - local owner profile report generation
 - local LLM provider discovery
+- local quick matching from uploaded target material
+- local report viewing
 
 It does not contain private hosted-service code, private internal specs, or commercial operating material.
 

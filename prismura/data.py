@@ -19,3 +19,23 @@ def get_profiles_dir() -> Path:
 
 def get_profile_history_dir() -> Path:
     return get_profiles_dir() / "history"
+
+
+def get_targets_dir() -> Path:
+    return get_data_dir() / "targets"
+
+
+def get_reports_dir() -> Path:
+    return get_data_dir() / "reports"
+
+
+def get_bundled_dir() -> Path:
+    return Path(__file__).resolve().parent.parent
+
+
+def get_scenes_dir() -> Path:
+    return get_bundled_dir() / "scenes"
+
+
+def get_prompts_dir() -> Path:
+    return get_bundled_dir() / "prompts"

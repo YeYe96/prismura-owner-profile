@@ -1,0 +1,4 @@
+name: 合作探索
+goal: 评估对方是否值得合作，以及如何切入
+max_tokens: 3000
+requires: []
